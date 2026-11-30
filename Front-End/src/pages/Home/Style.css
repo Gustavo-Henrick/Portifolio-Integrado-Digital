@@ -22,17 +22,15 @@
 
 .home-intro {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: clamp(0.75rem, 3vw, 2.5rem);
-}
-
-.home-greeting {
-  margin: 0 0 0.65rem;
-  font-weight: 700;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 29%);
+  grid-template-areas: 'title portrait' 'bio portrait';
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 1rem clamp(1.5rem, 4vw, 3rem);
 }
 
 .home h1 {
+  grid-area: title;
   margin: 0;
   font-size: clamp(2.2rem, 5.5vw, 4.5rem);
   line-height: 0.99;
@@ -50,18 +48,23 @@
   content: '';
 }
 
-.home-description {
-  max-width: 27rem;
-  margin: 0.75rem 0 0;
+.home-bio {
+  grid-area: bio;
+  max-width: 65ch;
   color: #293e61;
-  line-height: 1.55;
+  line-height: 1.65;
 }
 
-.home-illustration {
+.home-bio p { margin: 0; }
+.home-bio p + p { margin-top: 0.85rem; }
+
+.home-portrait {
+  grid-area: portrait;
   display: block;
   width: 100%;
-  max-height: 19rem;
-  object-fit: contain;
+  height: auto;
+  border-radius: 1.15rem;
+  box-shadow: 0 0.75rem 1.75rem #15274c26;
 }
 
 .school-links {
@@ -128,8 +131,9 @@
 }
 
 @media (max-width: 640px) {
-  .home-intro, .school-links { grid-template-columns: 1fr; }
-  .home-illustration { max-height: 13rem; }
+  .home-intro, .school-links { grid-template-columns: minmax(0, 1fr); }
+  .home-intro { grid-template-areas: 'title' 'portrait' 'bio'; grid-template-rows: auto; }
+  .home-portrait { width: min(100%, 14rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

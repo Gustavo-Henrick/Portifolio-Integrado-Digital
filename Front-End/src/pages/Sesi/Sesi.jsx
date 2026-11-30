@@ -1,9 +1,11 @@
+// ESTUDO: Os imports trazem estado do React, funções da API, leitura de imagens e estilos.
 import { useState } from 'react'
 import { deleteSesiActivity, getSesi, saveSesi } from '../../api/portfolio.js'
 import { usePortfolio } from '../../api/usePortfolio.js'
 import { imageTypes, readAttachments } from '../../api/attachments.js'
 import './style.css'
 
+// ESTUDO: Cada par guarda o identificador usado na seleção e o nome que aparece no botão.
 const areas = [
   ['matematica', 'Matemática'],
   ['natureza', 'Ciências da Natureza'],
@@ -13,6 +15,7 @@ const areas = [
 
 const periods = [1, 2, 3, 4]
 
+// ESTUDO: quarterly e repeatable são opções booleanas. quarterly habilita a escolha de bimestre e repeatable faz a seção exibir uma lista de trabalhos em vez de um único conjunto de respostas.
 const sections = [
   {
     id: 'identificacao', title: 'Quem Sou Eu?',
@@ -76,6 +79,7 @@ const sections = [
   },
 ]
 
+// ESTUDO: Lê registros antigos do navegador. Se não houver um valor válido, retorna null.
 function readStored(key) {
   try {
     return JSON.parse(localStorage.getItem(key))
@@ -84,17 +88,22 @@ function readStored(key) {
   }
 }
 
+// ESTUDO: Este painel mostra e edita os dados da matéria, seção e período recebidos.
 function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
+  // ESTUDO: Hook personalizado usePortfolio: recebe getSesi como função de consulta e usa a matéria, a seção e o período para buscar os dados. A desestruturação separa loading, data, error e reload.
   const { loading, data, error, reload } = usePortfolio(getSesi, areaName, section.id, period)
   const [localRecord] = useState(() => readStored(storageKey))
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  // ESTUDO: O operador ?? usa localRecord apenas quando data é null ou undefined. Assim, um array vazio devolvido pela API continua significando que a seção está vazia.
   const saved = data ?? localRecord
   const [editing, setEditing] = useState(false)
   const [message, setMessage] = useState('')
+  // ESTUDO: repeatable e Array.isArray(saved) são verificações booleanas. A expressão ternária usa a lista quando ambas passam. Nas seções de texto, filter chama um callback para manter os campos preenchidos.
   const projects = section.repeatable && Array.isArray(saved) ? saved : []
   const values = section.repeatable ? [] : section.fields.filter(([id]) => saved?.[id])
 
+  // ESTUDO: removeActivity é uma função async. O botão de confirmação chama a função passando o ID do trabalho. await espera a exclusão, e reload solicita a lista atualizada.
   async function removeActivity(id) {
     if (saving) return
     setSaving(true)
@@ -113,6 +122,7 @@ function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
 
 
 
+  // ESTUDO: submit é o callback de onSubmit. preventDefault impede a navegação padrão e event.currentTarget aponta para o formulário. FormData lê os campos pelo atributo name.
   async function submit(event) {
     event.preventDefault()
     if (saving) return
@@ -122,6 +132,7 @@ function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
     setSaving(true)
     setMessage('')
     try {
+      // ESTUDO: Nos trabalhos, confere o formato das imagens e prepara os arquivos antes de enviar o registro.
       if (section.repeatable) {
         const files = form.getAll('imagens').filter((file) => file.name)
         if (files.some((file) => !imageTypes.includes(file.type))) {
@@ -129,6 +140,7 @@ function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
         }
         values.imagens = await readAttachments(files)
       }
+      // ESTUDO: await espera saveSesi. No sucesso, setEditing(false) fecha o formulário e reload atualiza o painel. O catch mostra o erro e finally libera o botão de salvar.
       await saveSesi(areaName, section.id, period, values)
       setEditing(false)
       setMessage('Registro salvo.')
@@ -174,6 +186,7 @@ function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
         </div>
       )}
 
+      {/* ESTUDO: Os trabalhos podem mostrar título, descrição, imagens e links de evidência. */}
       {projects.length > 0 && (
         <ul className="sesi-activities">
           {projects.map((project, index) => (
@@ -192,6 +205,7 @@ function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
               {(project.evidencias ?? [project.evidencia]).filter((url) => /^https?:\/\//i.test(url)).map((url, index) => (
                 <a key={index} href={url}>Abrir evidência {index + 1} de {project.titulo}</a>
               ))}
+              {/* ESTUDO: signedIn e project.id controlam a exibição do botão. O ternário compara deletingId com o ID deste trabalho para escolher entre mostrar o botão Excluir ou a confirmação. */}
               {signedIn && project.id && (deletingId === project.id ? (
                 <div className="sesi-activity-actions">
                   <p>Excluir esta atividade e suas imagens?</p>
@@ -227,6 +241,7 @@ function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
 
       {!loading && !error && projects.length === 0 && values.length === 0 && !saved?.capitulos?.length && <p>Nenhum registro nesta seção.</p>}
 
+      {/* ESTUDO: signedIn e editing são booleanos. O && só monta o formulário quando ambos são true. saving desativa o botão de envio até a operação terminar. */}
       {signedIn && editing && (
         <form
           className="sesi-form"
@@ -265,6 +280,7 @@ function SesiEntry({ section, storageKey, signedIn, areaName, period }) {
   )
 }
 
+// ESTUDO: Exibe, em um painel recolhível, os registros locais criados antes da organização por matéria.
 function PreviousRecords({ records }) {
   return (
     <details className="sesi-previous">
@@ -290,7 +306,9 @@ function PreviousRecords({ records }) {
   )
 }
 
+// ESTUDO: Comece aqui. Esta função monta os seletores de matéria, seção e bimestre.
 function Sesi({ signedIn }) {
+  // ESTUDO: Hook useState: area guarda a matéria, sectionId guarda a seção e period guarda o bimestre. O valor entre parênteses define o estado inicial e cada setter pede uma nova renderização.
   const [area, setArea] = useState(areas[0][0])
   const [sectionId, setSectionId] = useState('fundamentos')
   const [period, setPeriod] = useState(1)
@@ -302,6 +320,7 @@ function Sesi({ signedIn }) {
   }))
 
   const section = sections.find(({ id }) => id === sectionId)
+  // ESTUDO: A template string monta a chave do registro local. O ternário usa o número do bimestre quando section.quarterly é true e usa anual nas outras seções.
   const storageKey = `portfolio.sesi.area.${area}.${sectionId}.${section.quarterly ? period : 'anual'}`
 
   return (
@@ -338,6 +357,7 @@ function Sesi({ signedIn }) {
           </aside>
 
           <div className="sesi-content" id="sesi-content">
+            {/* ESTUDO: section.quarterly controla se o seletor aparece. O callback do map cria um botão por bimestre; o callback do clique chama setPeriod, e aria-pressed indica a opção selecionada. */}
             {section.quarterly && (
               <div className="sesi-periods" role="group" aria-label="Escolher bimestre">
                 {periods.map((option) => (
@@ -358,6 +378,7 @@ function Sesi({ signedIn }) {
                 <span>{section.quarterly ? `${period}º bimestre` : 'Anual'}</span>
               </div>
 
+              {/* ESTUDO: key identifica o painel para o React. Quando muda a matéria, a seção, o período aplicável ou a sessão, o painel é montado de novo e seus estados locais são reiniciados. */}
               <SesiEntry key={storageKey + signedIn} section={section} storageKey={storageKey} signedIn={signedIn} areaName={areas.find(([id]) => id === area)[1]} period={section.quarterly ? period : 1} />
             </section>
           </div>

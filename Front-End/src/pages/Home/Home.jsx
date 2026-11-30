@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import hero from '../../assets/estudos.png'
+import portrait from '../../assets/gustavo.jpeg'
 import './Style.css'
 
 const schools = [
@@ -10,15 +10,15 @@ const schools = [
 function Home() {
   return (
     <main className="home">
-      <section className="home-intro">
-        <div>
-          <p className="home-greeting">Olá, eu sou o Gustavo! <span aria-hidden="true"></span></p>
-          <h1>Meu ano de<br />aprendizagem</h1>
-          <p className="home-description">
-            Explore os projetos, atividades e conquistas do meu ano letivo, organizados por SESI e SENAI.
-          </p>
+      <section className="home-intro" aria-labelledby="home-title">
+        <h1 id="home-title">Quem sou eu?</h1>
+        <img className="home-portrait" src={portrait} alt="Retrato de Gustavo" width={960} height={1280} />
+        <div className="home-bio">
+          <p>Olá! Meu nome é Gustavo, sou aluno do 3º ano G do Ensino Médio e faço parte do itinerário formativo de Informática.</p>
+          <p>Sou uma pessoa mais introvertida, que procura se dedicar aos assuntos de seu interesse, mas que ainda enfrenta dificuldades nas interações sociais e na comunicação. Buscando melhorar nesse aspecto, decidi retomar a leitura do livro <em>Como Fazer Amigos e Influenciar Pessoas</em>, que havia começado no ano passado.</p>
+          <p>Tenho interesse pela área de tecnologia e espero construir uma carreira em Informática, utilizando os conhecimentos adquiridos durante minha formação. Além disso, desejo desenvolver minhas habilidades sociais, aprendendo a me expressar melhor e a trabalhar com outras pessoas.</p>
+          <p>Sou grato aos professores que contribuíram para minha trajetória e espero continuar evoluindo tanto pessoal quanto profissionalmente.</p>
         </div>
-        <img className="home-illustration" src={hero} alt="" />
       </section>
 
       <section className="school-links" aria-label="Portfólios por escola">
