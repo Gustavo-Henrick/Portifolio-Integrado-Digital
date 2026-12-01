@@ -1,4 +1,3 @@
-// ESTUDO: Os imports trazem hooks do React, funções da API, o painel de registros e os estilos.
 import { useEffect, useRef, useState } from 'react'
 import { deleteSenaiProject, getSenai, getSenaiProject, saveSenai, saveSenaiContent, appendSenaiAttachments } from '../../api/portfolio.js'
 import { usePortfolio } from '../../api/usePortfolio.js'
@@ -6,7 +5,6 @@ import { imageTypes, readAttachments } from '../../api/attachments.js'
 import SubjectPortfolio from './SubjectPortfolio.jsx'
 import './Style.css'
 
-// ESTUDO: Cada semestre tem uma lista de matérias. Cada par contém o identificador e o nome exibido.
 const subjectsBySemester = {
   1: [
     ['banco-de-dados', 'Banco de Dados'],
@@ -29,16 +27,13 @@ const subjectsBySemester = {
 
 const semesters = [1, 2]
 
-// ESTUDO: Este componente controla os anexos do projeto que está aberto.
 function ProjectAttachments({ project, signedIn, onDelete }) {
-  // ESTUDO: Hook useState: devolve o valor atual e uma função set para atualizá-lo. attachments começa como null antes da consulta. Um array vazio significa que a consulta terminou e o projeto não tem anexos.
   const [attachments, setAttachments] = useState(null)
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [version, setVersion] = useState(0)
 
-  // ESTUDO: Hook useEffect: recebe um callback que consulta os anexos ao montar o componente e quando project.id ou version mudam. O callback retornado cancela a requisição quando o cartão fecha ou antes de uma nova consulta.
   useEffect(() => {
     const controller = new AbortController()
     getSenaiProject(project.id, controller.signal).then(
@@ -48,7 +43,6 @@ function ProjectAttachments({ project, signedIn, onDelete }) {
     return () => controller.abort()
   }, [project.id, version])
 
-  // ESTUDO: Função async e callback de onSubmit: preventDefault evita a navegação padrão do formulário. await espera a leitura e o envio dos arquivos. finally volta busy para false, mesmo se houver erro.
   async function appendFiles(event) {
     event.preventDefault()
     if (busy) return
@@ -67,7 +61,6 @@ function ProjectAttachments({ project, signedIn, onDelete }) {
     }
   }
 
-  // ESTUDO: Callback onDelete: é uma função recebida do painel como prop. Depois que a API confirma a exclusão, remove chama esse callback para fechar o cartão e atualizar a lista.
   async function remove() {
     if (busy) return
     setBusy(true)
@@ -94,7 +87,6 @@ function ProjectAttachments({ project, signedIn, onDelete }) {
       )}
 
       {attachments?.length === 0 && <p>Nenhum anexo.</p>}
-      {/* ESTUDO: map recebe um callback que retorna o JSX de cada anexo. imageTypes.includes devolve true ou false. O && só renderiza a prévia quando o tipo do arquivo está na lista. */}
       {attachments?.length > 0 && (
         <ul>
           {attachments.map((file, index) => (
@@ -129,13 +121,11 @@ function ProjectAttachments({ project, signedIn, onDelete }) {
 }
 
 
-// ESTUDO: Exibe o resumo da matéria e controla seu formulário de edição.
 function LearnedContent({ content, subject, semester, signedIn, ready, onEditingChange, onSaved }) {
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
 
-  // ESTUDO: onEditingChange é um callback recebido por prop. changeEditing atualiza o booleano editing e repassa o mesmo valor ao painel para controlar o botão de atualização manual.
   function changeEditing(value) {
     setEditing(value)
     onEditingChange(value)
@@ -159,7 +149,6 @@ function LearnedContent({ content, subject, semester, signedIn, ready, onEditing
     }
   }
 
-  // ESTUDO: O ?. evita chamar trim se content for null ou undefined. Se o resumo estiver vazio e o usuário não puder editar, retornar null faz a seção não aparecer.
   if (!content?.trim() && !(signedIn && ready)) return null
 
   return (
@@ -187,11 +176,8 @@ function LearnedContent({ content, subject, semester, signedIn, ready, onEditing
 
 
 
-// ESTUDO: Monta o painel da matéria selecionada com resumo, projetos e registros complementares.
 function SenaiProjects({ subject, semester, signedIn }) {
-  // ESTUDO: Hook personalizado usePortfolio: recebe getSenai como função de consulta. A desestruturação separa loading, data, error e reload do objeto que o hook devolve.
   const { loading, data, error, reload } = usePortfolio(getSenai, subject, semester)
-  // ESTUDO: Hook useRef: a propriedade current aponta para o elemento dialog depois que ele é montado. Já selectedProject é estado, pois seu valor decide quais dados o React mostra dentro da janela.
   const details = useRef(null)
   const [selectedProject, setSelectedProject] = useState(null)
   const [adding, setAdding] = useState(false)
@@ -201,7 +187,6 @@ function SenaiProjects({ subject, semester, signedIn }) {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
 
-  // ESTUDO: recordSaved é uma função comum usada como callback de onSaved. Os componentes filhos a chamam após salvar. Ela exibe a confirmação e dispara reload para consultar os dados de novo.
   function recordSaved(text) {
     setMessage(text)
     reload()
@@ -212,7 +197,6 @@ function SenaiProjects({ subject, semester, signedIn }) {
     event.preventDefault()
     if (saving) return
     const form = event.currentTarget
-    // ESTUDO: FormData reúne os pares nome e valor. O callback de filter mantém os textos, o de map remove espaços nas pontas e Object.fromEntries transforma os pares em um objeto.
     const values = Object.fromEntries(Array.from(new FormData(form)).filter(([, value]) => typeof value === 'string').map(([key, value]) => [key, value.trim()]))
     setSaving(true)
     setMessage('')
@@ -240,7 +224,6 @@ function SenaiProjects({ subject, semester, signedIn }) {
         onSaved={recordSaved}
       />
 
-      {/* ESTUDO: projects?.length evita erro antes da resposta chegar. A comparação > 0 devolve um booleano, e o && só renderiza o título e a grade quando essa comparação é verdadeira. */}
       {projects?.length > 0 && <h3 className="senai-projects-title">Projetos feitos</h3>}
       {loading && <p role="status">Carregando projetos…</p>}
       {error && <p role="alert">{error}</p>}
@@ -259,7 +242,6 @@ function SenaiProjects({ subject, semester, signedIn }) {
           ))}
         </ul>
       )}
-      {/* ESTUDO: O callback de onClick guarda o projeto e chama showModal. Ao fechar, o callback de onClose volta selectedProject para null e retira da tela os detalhes do cartão. */}
       <dialog ref={details} className="senai-project-details" aria-labelledby="senai-details-title"
         onClose={() => setSelectedProject(null)}>
         {selectedProject && (
@@ -294,7 +276,6 @@ function SenaiProjects({ subject, semester, signedIn }) {
           {adding ? 'Cancelar' : 'Adicionar projeto'}
         </button>
       )}
-      {/* ESTUDO: signedIn e adding são booleanos. O && exige os dois true para mostrar o formulário. saving desativa o envio enquanto o primeiro salvamento está em andamento. */}
       {signedIn && adding && (
         <form className="sesi-form" onSubmit={submit}>
           <label>Título<input name="titulo" maxLength={120} required /></label>
@@ -305,7 +286,6 @@ function SenaiProjects({ subject, semester, signedIn }) {
           <button type="submit" className="senai-project-link" disabled={saving}>{saving ? 'Salvando…' : 'Salvar projeto'}</button>
         </form>
       )}
-      {/* ESTUDO: Este componente separado cuida de códigos, fotos, vídeos, relatórios, competências e autoavaliação. */}
       <SubjectPortfolio
         data={data?.registros}
         subject={subject}
@@ -321,13 +301,10 @@ function SenaiProjects({ subject, semester, signedIn }) {
   )
 }
 
-// ESTUDO: Comece a leitura aqui. Esta função monta o menu de semestres, o menu de matérias e o painel.
 function Senai({ signedIn }) {
-  // ESTUDO: Hook useState: o primeiro par guarda o semestre atual e começa com 1. O segundo guarda um objeto com a última matéria escolhida de cada semestre. Os setters pedem ao React que atualize a tela.
   const [semester, setSemester] = useState(1)
   const [selectedBySemester, setSelectedBySemester] = useState({})
   const subjects = subjectsBySemester[semester]
-  // ESTUDO: find chama um callback para cada matéria até a comparação === devolver true. Se o resultado for undefined, o ?? usa a primeira matéria. A desestruturação separa o ID e o nome do par escolhido.
   const [subjectId, subject] = subjects.find(([id]) => id === selectedBySemester[semester]) ?? subjects[0]
 
   return (
@@ -339,7 +316,6 @@ function Senai({ signedIn }) {
 
       <div className="senai-board">
         <div className="senai-semesters" role="group" aria-label="Semestres">
-          {/* ESTUDO: O callback do map cria um botão por semestre. onClick recebe uma função para executar depois do clique. aria-pressed recebe o resultado booleano da comparação semester === option. */}
           {semesters.map((option) => (
             <button
               type="button"
@@ -355,7 +331,6 @@ function Senai({ signedIn }) {
         </div>
 
         <aside className="senai-categories" aria-label="Matérias do semestre">
-          {/* ESTUDO: setSelectedBySemester recebe um callback com o estado anterior. O ...previous preserva as seleções dos outros semestres e [semester] atualiza só a seleção do semestre atual. */}
           {subjects.map(([id, title]) => (
             <button
               key={id}
@@ -374,7 +349,6 @@ function Senai({ signedIn }) {
             <h2 id="senai-project-title">{subject}</h2>
           </div>
 
-          {/* ESTUDO: key identifica o painel para o React. Trocar matéria, semestre ou signedIn muda essa chave e monta um novo painel, reiniciando os estados dos formulários e do cartão aberto. */}
           <SenaiProjects key={subjectId + semester + signedIn} subject={subject} semester={semester} signedIn={signedIn} />
         </section>
       </div>
